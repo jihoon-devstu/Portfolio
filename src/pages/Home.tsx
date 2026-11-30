@@ -211,6 +211,16 @@ const PROJECTS = [
     badge: '팀장',
   },
   {
+    to: '/lolauction',
+    period: '2026.11 (3일)',
+    name: '롤 멸망전 경매 내전',
+    summary: '친목 모임 대회용 실시간 포인트 경매 사이트: 1인 개발, AI 협업, 실사용 운영',
+    highlight:
+      'Firestore 트랜잭션 + 불변 조건으로 경합 정합성, 마감 직전 입찰 누락을 실측으로 찾아 수정',
+    tags: ['TypeScript / React', 'Firestore 트랜잭션', 'Vercel Serverless', '실서버 부하테스트'],
+    badge: '사이드 프로젝트',
+  },
+  {
     to: '/intellimarket',
     period: '2025.07 – 2025.08',
     name: 'intelliMarket',
@@ -219,16 +229,6 @@ const PROJECTS = [
       'Spring Legacy와 JSP로 3단계 카테고리 설계, MyBatis N+1 개선',
     tags: ['Spring Legacy', 'MyBatis', 'N+1 개선', 'JSP SSR'],
     badge: null,
-  },
-  {
-    to: '/aimpro',
-    period: '2025.05',
-    name: 'Aim Pro',
-    summary: '반응속도 타겟 클릭 게임: 개발 1개월차 첫 개인 프로젝트',
-    highlight:
-      '라이브러리 없이 HTML, CSS, JS만으로 완성, 클래스 기반 타겟',
-    tags: ['HTML / CSS / JS', '클래스 설계', '상태 관리'],
-    badge: '첫 개인 프로젝트',
   },
 ]
 

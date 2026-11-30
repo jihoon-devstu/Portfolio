@@ -22,9 +22,10 @@ src/
 │   ├── TroubleCard.tsx     # 트러블슈팅 카드 (문제→원인→해결→결과 + 펼치기)
 │   └── ui.tsx              # Section, SectionNav, Figure, CodeBlock, Expand 등 공용 UI
 └── pages/
-    ├── Home.tsx            # 메인 (소개·타임라인·자격증·스킬·프로젝트·Aim Pro) — 내용 수정은 여기
+    ├── Home.tsx            # 메인 (소개·타임라인·자격증·스킬·프로젝트) — 내용 수정은 여기
     ├── Fantry.tsx          # Fantry 상세 (대표 프로젝트)
     ├── Ddasoom.tsx         # Ddasoom 상세
+    ├── LolAuction.tsx      # 롤 멸망전 경매 내전 상세 (사이드 프로젝트)
     └── IntelliMarket.tsx   # intelliMarket 상세
 public/images/              # 프로젝트별 스크린샷·다이어그램 (+ profile.png 증명사진)
 ```

@@ -5,7 +5,7 @@ import Gotgan from './pages/Gotgan'
 import Fantry from './pages/Fantry'
 import Ddasoom from './pages/Ddasoom'
 import IntelliMarket from './pages/IntelliMarket'
-import AimPro from './pages/AimPro'
+import LolAuction from './pages/LolAuction'
 
 function NotFound() {
   return (
@@ -32,7 +32,7 @@ export default function App() {
         <Route path="/fantry" element={<Fantry />} />
         <Route path="/ddasoom" element={<Ddasoom />} />
         <Route path="/intellimarket" element={<IntelliMarket />} />
-        <Route path="/aimpro" element={<AimPro />} />
+        <Route path="/lolauction" element={<LolAuction />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

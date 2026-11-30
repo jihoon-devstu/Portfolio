@@ -6,8 +6,8 @@ const NAV = [
   { to: '/gotgan', label: '곳간' },
   { to: '/fantry', label: 'Fantry' },
   { to: '/ddasoom', label: 'Ddasoom' },
+  { to: '/lolauction', label: '경매 내전' },
   { to: '/intellimarket', label: 'intelliMarket' },
-  { to: '/aimpro', label: 'Aim Pro' },
 ]
 
 export const CONTACT = {
