@@ -1,6 +1,18 @@
 import ProjectHeader from '../components/ProjectHeader'
 import TroubleCard from '../components/TroubleCard'
-import { Bullets, CodeBlock, Figure, Retrospect, RoleSplit, Section, Sub } from '../components/ui'
+import {
+  BeforeAfter,
+  CodeBlock,
+  Expand,
+  Features,
+  Figure,
+  Overview,
+  Retrospect,
+  RoleSplit,
+  Section,
+  SectionNav,
+  Sub,
+} from '../components/ui'
 
 /** 루트-탑-서브 3단계 카테고리 구조 다이어그램 */
 function CategoryDiagram() {
@@ -113,50 +125,94 @@ export default function IntelliMarket() {
         links={[{ label: 'GitHub', href: 'https://github.com/hye000ne/intellimarket' }]}
       />
 
-      <Section id="overview" no="01" title="어떤 프로젝트인가">
-        <p className="max-w-3xl leading-relaxed text-slate-700">          네이버 스마트스토어를 모티브로 했습니다. <b>판매자마다 자기 스토어를 갖고, 관리자는 마켓
-          전체를 관리하는 구조</b>를 목표로 4개 역할로 나눠 만들었습니다.
-        </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <SectionNav
+        items={[
+          { id: 'overview', label: '개요' },
+          { id: 'result', label: '핵심 성과' },
+          { id: 'features', label: '구현 기능' },
+          { id: 'category', label: '카테고리 설계' },
+          { id: 'troubleshooting', label: '트러블슈팅' },
+          { id: 'retrospect', label: '회고' },
+        ]}
+      />
+
+      <Section id="overview" no="01" title="개요">
+        <Overview
+          background={<>네이버 스마트스토어처럼 판매자마다 자기 스토어를 갖고, 관리자는 마켓 전체를 관리하는 구조</>}
+          flow={['판매자 입점', '스토어 카테고리 구성', '상품 등록', '주문', '상태 관리 (12단계)']}
+          role={
+            <>
+              <b>스토어 어드민, 데이터 설계</b> | 상품과 주문 관리, 3단계 카테고리 설계, 요구사항 명세
+              <Sub items={['첫 팀 프로젝트라 요청부터 화면까지 전체 흐름을 이해하는 것을 목표로 선택']} />
+            </>
+          }
+        />
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <Figure
             src="/images/intellimarket/market-main.png"
             alt="intelliMarket 마켓 메인"
             caption="마켓 메인: 입점 스토어와 인기 상품"
-            imgClassName="h-72 object-cover object-top"
+            imgClassName="h-64 object-cover object-top"
           />
           <Figure
             src="/images/intellimarket/store-page.png"
             alt="판매자 스토어 페이지"
             caption="판매자 스토어: 상단 메뉴가 그 스토어의 카테고리"
-            imgClassName="h-72 object-cover object-top"
+            imgClassName="h-64 object-cover object-top"
           />
+        </div>
+        <div className="mt-6">
+          <Expand summary="팀 역할 분담 보기">
+            <RoleSplit
+              roles={[
+                {
+                  role: '스토어 어드민, 데이터 설계',
+                  detail: '상품과 주문 관리, 3단계 카테고리 설계, 데이터 흐름 설계와 요구사항 명세',
+                  mine: true,
+                },
+                { role: '스토어 페이지', detail: '스토어 메인, 상품 목록과 상세, 장바구니, 스토어 정보' },
+                { role: '마켓 전반, 공통', detail: '마켓 메인, 회원 기능, 공통 레이아웃, 마켓 어드민' },
+                { role: '결제, 유저 주문', detail: '단건과 다중 결제, 주문 확인과 구매 확정' },
+              ]}
+            />
+          </Expand>
         </div>
       </Section>
 
-      <Section
-        id="role"
-        no="02"
-        title="팀에서 나의 자리"
-        subtitle="스토어 팀과 마켓 팀으로 나뉘어 개발한 뒤 병합했습니다."
-      >
-        <RoleSplit
-          roles={[
-            {
-              role: '스토어 어드민, 데이터 설계',
-              detail: '상품과 주문 관리, 3단계 카테고리 설계, 데이터 흐름 설계와 요구사항 명세',
-              mine: true,
-            },
-            { role: '스토어 페이지', detail: '스토어 메인, 상품 목록과 상세, 장바구니, 스토어 정보' },
-            { role: '마켓 전반, 공통', detail: '마켓 메인, 회원 기능, 공통 레이아웃, 마켓 어드민' },
-            { role: '결제, 유저 주문', detail: '단건과 다중 결제, 주문 확인과 구매 확정' },
+      <Section id="result" no="02" title="핵심 성과">
+        <BeforeAfter
+          rows={[
+            { item: '카테고리 트리 조회 쿼리 수 (N건)', before: '최대 1 + 4N개', after: 'JOIN 1회로 계층 조립' },
           ]}
         />
       </Section>
 
-      <Section id="why" no="03" title="왜 이 파트를 맡았나">
-        <p className="max-w-3xl leading-relaxed text-slate-700">          상품과 주문은 쇼핑몰 데이터가 모이는 중심입니다. 첫 팀 프로젝트인 만큼 <b>요청부터 화면까지
-          전체 흐름을 이해하는 것</b>을 목표로 이 자리를 맡았습니다.
-        </p>
+      <Section id="features" no="03" title="구현 기능">
+        <Features
+          items={[
+            {
+              title: '3단계 카테고리',
+              lines: ['root → top → sub 단계별 테이블, 상품은 sub에만 연결', '스토어별 카테고리는 매핑 테이블(N:M)'],
+            },
+            {
+              title: '상품 관리',
+              lines: ['등록, 수정, 삭제와 이미지 다중 업로드', '상위 → 하위 카테고리 Ajax 연쇄 선택'],
+            },
+            {
+              title: '주문 관리',
+              lines: ['결제 대기부터 구매 확정, 취소와 반품까지 12단계 Enum', '스토어 어드민에서 조회와 상태 변경'],
+            },
+          ]}
+        />
+        <div className="mt-6">
+          <Expand summary="유즈케이스 다이어그램 보기">
+            <Figure
+              src="/images/intellimarket/usecase.png"
+              alt="intelliMarket 유즈케이스 다이어그램"
+              caption="팀 유즈케이스 다이어그램 (상품 관리와 주문 관리 담당)"
+            />
+          </Expand>
+        </div>
       </Section>
 
       <Section id="category" no="04" title="카테고리 구조 설계">
@@ -241,29 +297,7 @@ ORDER BY root.category_name ASC, top.category_name ASC, sub.category_name ASC
         />
       </Section>
 
-      <Section id="order" no="06" title="상품과 주문 관리">
-        <Bullets
-          items={[
-            <>              <b>상품 관리</b>
-              <Sub items={['등록, 수정, 삭제와 이미지 다중 업로드', '상위 카테고리를 고르면 하위 목록을 Ajax로 받는 연쇄 드롭다운']} />
-            </>,
-            <>              <b>주문 상태 12단계</b>
-              <Sub items={['결제 대기부터 구매 확정, 취소와 반품까지 Enum으로 정의', '스토어 어드민에서 주문 조회와 상태 변경']} />
-            </>,
-            <>              <b>어드민 카테고리 그룹화</b>
-              <Sub items={['정렬해 가져온 데이터를 서비스 계층에서 상위 → 하위 구조로 묶어 전달']} />
-            </>,
-          ]}
-        />
-        <Figure
-          src="/images/intellimarket/usecase.png"
-          alt="intelliMarket 유즈케이스 다이어그램"
-          caption="팀 유즈케이스 다이어그램 (상품 관리와 주문 관리 담당)"
-          className="mt-6"
-        />
-      </Section>
-
-      <Section id="retrospect" no="07" title="성과와 배운 점">
+      <Section id="retrospect" no="06" title="회고와 배운 점">
         <Retrospect
           gains={[
             <>              <b>요청이 화면이 되기까지</b>: Controller → Service → DAO → SQL 전 과정을 직접 구성

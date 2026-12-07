@@ -1,10 +1,13 @@
 import ProjectHeader from '../components/ProjectHeader'
 import TroubleCard from '../components/TroubleCard'
 import {
+  BeforeAfter,
   Bullets,
   CodeBlock,
+  Expand,
+  Features,
   Figure,
-  Highlight,
+  Overview,
   Retrospect,
   RoleSplit,
   Section,
@@ -108,165 +111,139 @@ export default function Fantry() {
 
       <SectionNav
         items={[
-          { id: 'overview', label: '어떤 프로젝트인가' },
-          { id: 'role', label: '나의 자리' },
-          { id: 'why', label: '왜 이 파트인가' },
-          { id: 'focus', label: '가장 파고든 것' },
+          { id: 'overview', label: '개요' },
+          { id: 'result', label: '핵심 성과' },
+          { id: 'features', label: '구현 기능' },
           { id: 'architecture', label: '입찰 아키텍처' },
-          { id: 'whytech', label: '기술 선택' },
           { id: 'troubleshooting', label: '트러블슈팅' },
-          { id: 'retrospect', label: '성과와 배운 점' },
+          { id: 'retrospect', label: '회고' },
         ]}
       />
 
-      <Section id="overview" no="01" title="어떤 프로젝트인가">
-        <div className="max-w-3xl border-l-2 border-accent-line pl-5 sm:pl-6">
-          <ul className="space-y-2.5 text-base leading-relaxed text-slate-700">
-            <li>
-              <b>일반 중고 시장</b>: 저렴하고 다양하지만 가품과 사기 위험
-            </li>
-            <li>
-              <b>전문 검수 시장</b>: 믿을 수 있지만 스니커즈, 명품 등으로 한정
-            </li>
-            <li>
-              <b>Fantry</b>: 위탁 → 검수 → 경매 → 낙찰과 정산까지 책임지는 아이돌 굿즈 경매
-            </li>
-          </ul>
-        </div>
+      <Section id="overview" no="01" title="개요">
+        <Overview
+          background={
+            <>
+              일반 중고 시장은 가품과 사기 위험, 전문 검수 시장은 스니커즈와 명품 위주
+              <Sub items={['검수부터 낙찰, 정산까지 책임지는 아이돌 굿즈 경매를 목표로 함']} />
+            </>
+          }
+          flow={['위탁 신청', '2단계 검수', '실시간 경매', '낙찰, 주문 생성', '정산']}
+          role={
+            <>
+              <b>경매, 주문, 재고</b> | 실시간 경매의 ERD, 백엔드, 프론트 총괄
+              <Sub items={['실시간성이 핵심인 기능이라 가장 많이 배울 수 있다고 보고 선택']} />
+            </>
+          }
+        />
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <Figure
             src="/images/fantry/main-page.png"
             alt="Fantry 메인 페이지"
             caption="메인 페이지"
-            imgClassName="h-80 object-cover object-top"
+            imgClassName="h-72 object-cover object-top"
           />
           <Figure
             src="/images/fantry/auction-detail.png"
             alt="Fantry 경매 상세 페이지"
             caption="경매 상세: 실시간 현재가와 남은 시간"
-            imgClassName="h-80 object-cover object-top"
+            imgClassName="h-72 object-cover object-top"
           />
+        </div>
+        <div className="mt-6">
+          <Expand summary="팀 역할 분담 보기">
+            <RoleSplit
+              roles={[
+                {
+                  role: '경매, 주문, 재고',
+                  detail: '실시간 입찰, 경매 자동 시작과 마감, 낙찰, 주문 생성, 재고 관리',
+                  mine: true,
+                },
+                { role: '인프라, 공통 모듈', detail: '서버 환경, 문의와 공지, 반품과 환불' },
+                { role: '인증, 회원', detail: 'JWT 로그인, 일반과 소셜 가입, 마이페이지' },
+                { role: '검수, 매입', detail: '2단계 검수, 매입가 산출' },
+                { role: '결제, 알림', detail: '결제 API 연동, SSE 알림' },
+              ]}
+            />
+          </Expand>
         </div>
       </Section>
 
-      <Section
-        id="role"
-        no="02"
-        title="팀에서 나의 자리"
-        subtitle="5명이 시스템 단위로 나눠 맡았고, 저는 경매, 주문, 재고를 담당했습니다."
-      >
-        <RoleSplit
-          roles={[
-            {
-              role: '경매, 주문, 재고',
-              detail: '실시간 입찰, 경매 자동 시작과 마감, 낙찰, 주문 생성, 재고 관리',
-              mine: true,
-            },
-            { role: '인프라, 공통 모듈', detail: '서버 환경, 문의와 공지, 반품과 환불' },
-            { role: '인증, 회원', detail: 'JWT 로그인, 일반과 소셜 가입, 마이페이지' },
-            { role: '검수, 매입', detail: '2단계 검수, 매입가 산출' },
-            { role: '결제, 알림', detail: '결제 API 연동, SSE 알림' },
+      <Section id="result" no="02" title="핵심 성과">
+        <BeforeAfter
+          env="K6 초당 15회 입찰 중 로그인 → WebSocket → STOMP 연결 확인 (처리량 측정이 아닌 단계별 통과 여부)"
+          rows={[
+            { item: '입찰 1건 처리', before: 'DB select + update, 락 대기', after: 'Redis Lua 1회 원자 실행' },
+            { item: '동시 입찰 정합성', before: 'Redis 명령 사이에 다른 입찰 끼어듦', after: '끼어들 틈 없음, checks 2,079 / 2,079' },
+            { item: 'Redis 장애 시', before: '입찰 기능 전체 중단', after: 'DB 락으로 계속, 복구 시 자동 복귀' },
+            { item: '배포 환경 실시간 연결', before: 'Long-Polling으로 강등', after: 'WebSocket 정상 연결' },
           ]}
         />
       </Section>
 
-      <Section id="why" no="03" title="왜 이 파트를 맡았나">
-        <p className="max-w-3xl leading-relaxed text-slate-700">
-          경매는 실시간성이 중요한 프로젝트의 핵심 기능이라, 가장 많이 고민하고 배울 수 있는 자리라고 보고 선택했습니다.
-        </p>
-      </Section>
-
-      <Section id="focus" no="04" title="가장 파고든 것">
-        <Highlight
-          lines={[
-            '입찰이 들어오는 순간 모두의 화면에 바로 보이게 하는 것',
-            '입찰이 한꺼번에 몰려도 데이터가 깨지지 않게 하는 것',
-            '경매 낙찰과 주문 생성을 자동화하는 것',
-          ]}
-          gains={[
-            'WebSocket(STOMP) 실시간 통신을 직접 다뤄 봄',
-            'Race Condition의 위험과 동시성 제어 방법',
-            '입찰 기록을 큐에 모아 주기적으로 저장하는 설계',
-            'Spring Scheduler 기반 경매 자동화',
-            'Redis 장애까지 대비하는 폴백 설계',
+      <Section id="features" no="03" title="구현 기능">
+        <Features
+          items={[
+            {
+              title: '실시간 입찰',
+              lines: ['WebSocket(STOMP)으로 입찰가를 구독자 전체에 즉시 반영', '배포 환경의 프록시 Upgrade 헤더 문제 해결'],
+            },
+            {
+              title: '동시성 제어',
+              lines: ['Redis Lua Script로 조회, 검증, 갱신을 한 번에', '입찰 기록은 큐에 모아 2초마다 일괄 저장'],
+            },
+            {
+              title: '경매 자동화',
+              lines: ['Spring Scheduler로 경매 자동 시작과 마감', '마감 때 큐를 먼저 저장한 뒤 낙찰, 주문 생성'],
+            },
+            {
+              title: 'Redis 장애 대비',
+              lines: ['예외가 나면 DB 비관적 락으로 전환', '최고가를 재동기화하면 정상 모드로 복귀'],
+            },
           ]}
         />
       </Section>
 
       <Section
         id="architecture"
-        no="05"
+        no="04"
         title="입찰 처리 아키텍처"
         subtitle="검증은 Redis에서 하고, DB 저장은 큐에 모아 2초마다 처리합니다."
       >
         <BidFlowDiagram />
-      </Section>
-
-      <Section
-        id="whytech"
-        no="06"
-        title="왜 이 기술이었나"
-        subtitle="도입한 이유와 써 보며 배운 것입니다."
-      >
-        <WhyTech
-          items={[
-            {
-              tech: 'Redis + Lua Script',
-              why: (
-                <>
-                  입찰마다 DB를 오가지 않고, 조회 → 검증 → 갱신을 한 번에 처리
-                </>
-              ),
-              learned: (
-                <>
-                  단일 명령만 원자적이고 다단계는 스크립트가 필요{' '}
-                  <a href="#troubleshooting" className="font-semibold text-accent hover:underline">
-                    → 트러블슈팅 02
-                  </a>
-                </>
-              ),
-            },
-            {
-              tech: 'WebSocket (STOMP)',
-              why: <>입찰가를 모든 참가자 화면에 즉시 반영</>,
-              learned: (
-                <>
-                  연결 수립이 HTTP Upgrade라 프록시 설정에 의존{' '}
-                  <a href="#troubleshooting" className="font-semibold text-accent hover:underline">
-                    → 트러블슈팅 01
-                  </a>
-                </>
-              ),
-            },
-            {
-              tech: 'In-memory Queue',
-              why: <>별도 서버 없이 입찰 기록을 모아 2초마다 저장</>,
-              learned: (
-                <>
-                  서버가 꺼지면 큐 유실, IDENTITY 전략이라 INSERT는 건별 실행됨을 이후 확인
-                </>
-              ),
-            },
-          ]}
-        />
+        <div className="mt-6">
+          <Expand summary="왜 이 기술이었나 (도입 이유와 감수한 것)">
+            <WhyTech
+              items={[
+                {
+                  tech: 'Redis + Lua Script',
+                  why: <>입찰마다 DB를 오가지 않고, 조회 → 검증 → 갱신을 한 번에 처리</>,
+                  learned: <>단일 명령만 원자적이고 다단계는 스크립트가 필요</>,
+                },
+                {
+                  tech: 'WebSocket (STOMP)',
+                  why: <>입찰가를 모든 참가자 화면에 즉시 반영</>,
+                  learned: <>연결 수립이 HTTP Upgrade라 프록시 설정에 의존</>,
+                },
+                {
+                  tech: 'In-memory Queue',
+                  why: <>별도 서버 없이 입찰 기록을 모아 2초마다 저장</>,
+                  learned: <>서버가 꺼지면 큐 유실, IDENTITY 전략이라 INSERT는 건별 실행됨을 이후 확인</>,
+                },
+              ]}
+            />
+          </Expand>
+        </div>
       </Section>
 
       <Section
         id="troubleshooting"
-        no="07"
+        no="05"
         title="트러블슈팅"
         subtitle="기본 동작을 먼저 만든 뒤, 실제 서비스를 가정하며 생긴 고민을 하나씩 해결했습니다."
       >
-        {/* 당시 실제로 기록해 뒀던 고민들: 이 질문들이 아래 트러블슈팅의 출발점이 됐다 */}
-        <div className="max-w-3xl border-l-2 border-accent-line pl-5 sm:pl-6">
-          <ul className="space-y-2.5 text-base leading-relaxed text-slate-700">
-            <li>1. 입찰마다 DB에서 조회, 검증, 갱신을 하면 무리가 없을까?</li>
-            <li>2. Redis로 옮기면 빨라지지 않을까?</li>
-            <li>3. 동시에 몰리는 입찰(Race Condition)은 어떻게 막을까?</li>
-          </ul>
-        </div>
+        <div className="space-y-8">
 
-        <div className="mt-8 space-y-8">
           <TroubleCard
             no={1}
             title="배포 환경에서 WebSocket이 Long-Polling으로 강등"
@@ -321,6 +298,12 @@ export default function Fantry() {
                 입찰이 끼어듦
               </>
             }
+            options={[
+              { name: 'DB 트랜잭션만', note: '갱신 손실을 막지 못함' },
+              { name: 'DB 비관적 락', note: '정합성은 지키지만 입찰마다 락 대기' },
+              { name: 'Redis 명령을 나눠 호출', note: '요청 사이에 다른 입찰이 끼어듦' },
+              { name: 'Redis Lua Script', note: '조회, 검증, 갱신을 한 번에 원자 실행', chosen: true },
+            ]}
             solution={
               <>
                 <b>Lua Script</b>로 조회, 검증, 갱신을 한 번에 실행
@@ -415,6 +398,7 @@ checks_failed......: 0.00%    0 out of 2079
             result={
               <>Redis가 멈춰도 DB로 입찰이 이어지고, 돌아오면 정상 모드로 복귀</>
             }
+            next={<>모드 플래그가 서버 한 대 안에만 있음 → 여러 서버로 늘릴 때는 공유 상태로 옮겨야 함</>}
             detail={
               <Figure
                 src="/images/fantry/db-fallback-sequence.png"
@@ -426,7 +410,7 @@ checks_failed......: 0.00%    0 out of 2079
         </div>
       </Section>
 
-      <Section id="retrospect" no="08" title="성과와 배운 점">
+      <Section id="retrospect" no="06" title="회고와 배운 점">
         <Retrospect
           gains={[
             <>

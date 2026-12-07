@@ -130,7 +130,7 @@ const CORE_SKILLS: { title: string; desc: string[]; tags: string[]; from: string
     desc: [
       'Redis Lua Script로 입찰 조회, 검증, 갱신을 한 번에',
       'Redis 예외 시 DB 락으로 전환 후 복귀',
-      'k6로 동시성 문제 7건 발견, 채팅 왕복 1.95s → 87ms',
+      'k6로 동시성 버그 4건 발견, 채팅 왕복 1.95s → 87ms',
     ],
     tags: ['Redis / Lua Script', '비관적 락', 'WebSocket / STOMP', 'k6'],
     from: 'Fantry, 곳간에서 경험',
@@ -182,6 +182,7 @@ const STACKS: { group: string; items: string[] }[] = [
 const PROJECTS = [
   {
     to: '/gotgan',
+    metric: '채팅 p95 1.95s → 87ms, 동시 주문 500 오류 71 → 0건',
     period: '2026.10 – 2026.11',
     name: '곳간 (GOTGAN)',
     summary: 'MSA 멀티 스토어 오픈마켓: AWS 인프라, 결제, 정산, 관리자, 채팅',
@@ -192,6 +193,7 @@ const PROJECTS = [
   },
   {
     to: '/fantry',
+    metric: 'Redis 장애 시 입찰 중단 → DB 폴백으로 계속, 복구 시 자동 복귀',
     period: '2025.09 – 2025.10',
     name: 'Fantry',
     summary: '실시간 중고 경매 플랫폼: 실시간 경매 시스템 담당',
@@ -202,6 +204,7 @@ const PROJECTS = [
   },
   {
     to: '/ddasoom',
+    metric: '탈퇴, 제재 회원 차단 최대 30분 → 즉시',
     period: '2026.06 – 2026.07',
     name: 'Ddasoom (따숨)',
     summary: '유기동물 임시보호 플랫폼: 팀장, 회원과 보안, 공통 모듈',
@@ -212,6 +215,7 @@ const PROJECTS = [
   },
   {
     to: '/lolauction',
+    metric: '마감 직전 입찰 누락 → 0.15초 전 도착분까지 반영, 실사용 20명',
     period: '2026.11 (3일)',
     name: '롤 멸망전 경매 내전',
     summary: '친목 모임 대회용 실시간 포인트 경매 사이트: 1인 개발, AI 협업, 실사용 운영',
@@ -222,6 +226,7 @@ const PROJECTS = [
   },
   {
     to: '/intellimarket',
+    metric: '카테고리 조회 쿼리 최대 1 + 4N개 → JOIN 1회',
     period: '2025.07 – 2025.08',
     name: 'intelliMarket',
     summary: 'JSP 기반 SSR 쇼핑몰: 스토어 상품/주문 관리',
@@ -503,6 +508,10 @@ export default function Home() {
                 <span className="text-accent transition-transform group-hover:translate-x-1">→</span>
               </div>
               <p className="mt-1 font-medium text-slate-600">{p.summary}</p>
+              <p className="mt-2 inline-flex items-center gap-2 rounded-sm bg-accent-soft px-2.5 py-1 text-sm font-semibold text-accent-deep">
+                <span className="text-xs font-bold text-accent">RESULT</span>
+                {p.metric}
+              </p>
               <p className="mt-2 max-w-3xl text-base leading-relaxed text-slate-500">
                 {p.highlight}
               </p>

@@ -1,10 +1,13 @@
 import ProjectHeader from '../components/ProjectHeader'
 import TroubleCard from '../components/TroubleCard'
 import {
+  BeforeAfter,
   Bullets,
   CodeBlock,
+  Expand,
+  Features,
   Figure,
-  Highlight,
+  Overview,
   Retrospect,
   Section,
   SectionNav,
@@ -103,78 +106,109 @@ export default function LolAuction() {
 
       <SectionNav
         items={[
-          { id: 'overview', label: '어떤 프로젝트인가' },
-          { id: 'focus', label: '가장 파고든 것' },
+          { id: 'overview', label: '개요' },
+          { id: 'result', label: '핵심 성과' },
+          { id: 'features', label: '구현 기능' },
           { id: 'architecture', label: '구조' },
-          { id: 'whytech', label: '기술 선택' },
           { id: 'troubleshooting', label: '트러블슈팅' },
-          { id: 'verify', label: '검증' },
-          { id: 'retrospect', label: '성과와 배운 점' },
+          { id: 'retrospect', label: '회고' },
         ]}
       />
 
-      <Section id="overview" no="01" title="어떤 프로젝트인가">
-        <div className="max-w-3xl border-l-2 border-accent-line pl-5 sm:pl-6">
-          <ul className="space-y-2.5 text-base leading-relaxed text-slate-700">
-            <li>
-              <b>경매</b>: 팀장 4명이 정해진 자금으로 선수 16명을 실시간 입찰 (선수당 60초, 5초 미만 입찰 시 연장)
-            </li>
-            <li>
-              <b>관전</b>: 로그인 없이 누구나 진행 상황을 실시간으로 보고, 방송용 송출 화면도 제공
-            </li>
-            <li>
-              <b>운영</b>: 관리자 콘솔에서 명단 편집, 순서 섞기, 일시정지, 되돌리기, 대진표 관리
-            </li>
-          </ul>
-          <p className="mt-3 text-base text-slate-500">
-            요구사항 R1~R26을 명세서로 관리하며, 바뀐 요구는 (변경), 새 요구는 (추가)로 표시해 이력을 남겼습니다.
-          </p>
-        </div>
+      <Section id="overview" no="01" title="개요">
+        <Overview
+          background={
+            <>
+              친목 모임의 게임 대회 팀을 실시간 포인트 경매로 꾸리는 사이트
+              <Sub items={['실제 사용자가 포인트를 걸고 경쟁하므로 경합에서도 데이터가 깨지지 않는 것이 최우선']} />
+            </>
+          }
+          flow={['명단 등록', '팀장 4명 실시간 입찰', '낙찰, 자금 차감', '결과, 대진표', '방송 송출']}
+          role={
+            <>
+              <b>1인 개발</b> | 요구사항 명세(R1~R26), 설계, 검증, 배포, 운영 / 구현은 Claude Code와 협업
+            </>
+          }
+        />
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <Figure
             src="/images/lolauction/auction-live.jpg"
             alt="실시간 경매 팀장 화면"
             caption="실시간 경매: 타이머, 현재 최고가, 입찰 패널, 입찰 기록 (닉네임은 가상 이름)"
-            imgClassName="h-80 object-cover object-top"
+            imgClassName="h-72 object-cover object-top"
           />
           <Figure
             src="/images/lolauction/result.jpg"
             alt="경매 결과 화면"
-            caption="경매 결과: 팀별 배치와 낙찰가, 사용 금액 + 남은 금액 = 시작 자금"
-            imgClassName="h-80 object-cover object-top"
-          />
-          <Figure
-            src="/images/lolauction/broadcast.jpg"
-            alt="방송 송출 화면"
-            caption="송출 화면: 1600×900 고정 캔버스를 화면 크기에 맞춰 확대·축소"
-            imgClassName="h-80 object-cover object-top"
-          />
-          <Figure
-            src="/images/lolauction/admin.jpg"
-            alt="관리자 콘솔"
-            caption="관리자 콘솔: 진행 제어, 되돌리기, 대리 입찰, 다음 순서 블라인드"
-            imgClassName="h-80 object-cover object-top"
+            caption="경매 결과: 사용 금액 + 남은 금액 = 시작 자금"
+            imgClassName="h-72 object-cover object-top"
           />
         </div>
       </Section>
 
-      <Section id="focus" no="02" title="가장 파고든 것">
-        <Highlight
-          lines={[
-            '동시에 입찰이 몰려도 자금과 명단이 절대 깨지지 않게 하는 것',
-            '마감 1초 전에 보낸 입찰도 공정하게 반영하는 것',
-          ]}
-          gains={[
-            '모든 쓰기를 서버 트랜잭션으로 모으고, 저장 직전 불변 조건을 한 번 더 검사',
-            '자금은 낙찰 순간에만 차감: 밀려나거나 거절된 입찰은 자금 영향 0',
-            '입찰 판정을 처리 시각이 아닌 "요청 도착 시각"으로 바꾸고 실서버에서 ms 단위로 검증',
+      <Section id="result" no="02" title="핵심 성과">
+        <BeforeAfter
+          env="실서버에서 브라우저 탭 5개(관리자 1 + 팀장 4), 서버 시계 ±1ms로 맞춰 정해진 순간에 입찰 발사"
+          rows={[
+            { item: '마감 직전 입찰', before: '1~2초 전 입찰이 가끔 누락', after: '0.15초 전 도착분까지 전부 반영' },
+            { item: '함수 응답 시간', before: '약 1초', after: '약 0.15초 (서울 리전)' },
           ]}
         />
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <StatCard value="20명" label="실제 경매 참가자, 데이터 오류 없이 진행" />
+          <StatCard value="20 / 20" label="0.05초 간격 연타 입찰 반영" />
+          <StatCard value="0건" label="자금 합계 불일치, 선수 중복" />
+        </div>
+        <div className="mt-6">
+          <Expand summary="부하테스트 시나리오별 결과">
+            <Bullets
+              items={[
+                '같은 금액 동시 입찰(9ms 차이): 하나만 성공, 나머지는 사유와 함께 거절',
+                '4팀 동시 20건 폭주: 4건 성공, 16건은 그 시점 최고가 기준으로 거절, 자금 변화 없음',
+                '마감 0.3초 뒤 입찰: 거절되고 직전 최고가 팀에 낙찰',
+                '권한: 팀장의 관리자 조작, 관리자의 직접 입찰, 브라우저의 DB 직접 쓰기 모두 거절',
+                '실제 경매 데이터는 건드리지 않도록 도구가 모의 경매 id만 허용, 테스트 후 기록 삭제',
+              ]}
+            />
+          </Expand>
+        </div>
+      </Section>
+
+      <Section id="features" no="03" title="구현 기능">
+        <Features
+          items={[
+            {
+              title: '서버 트랜잭션 입찰',
+              lines: ['브라우저는 DB에 쓰지 않고 Vercel 함수로만 입찰', 'Firestore 트랜잭션 + 저장 직전 불변 조건 검사'],
+            },
+            {
+              title: '공정한 마감 처리',
+              lines: ['입찰 판정은 요청 도착 시각 기준, 5초 미만 입찰 시 연장', '마감 처리는 마감 + 1.5초 뒤, version 비교로 한 번만'],
+            },
+            {
+              title: '관전과 방송 송출',
+              lines: ['로그인 없이 onSnapshot 구독으로 실시간 관전', '1600×900 고정 캔버스 송출 화면'],
+            },
+            {
+              title: '관리자 콘솔',
+              lines: ['명단 편집, 순서 섞기, 일시정지, 되돌리기, 대리 입찰', '경매 후 대진표: 결과 입력 시 다음 경기 자동 확정'],
+            },
+          ]}
+        />
+        <div className="mt-6">
+          <Expand summary="송출 화면, 관리자 콘솔, 대진표 보기">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Figure src="/images/lolauction/broadcast.jpg" alt="방송 송출 화면" caption="송출 화면" />
+              <Figure src="/images/lolauction/admin.jpg" alt="관리자 콘솔" caption="관리자 콘솔" />
+              <Figure src="/images/lolauction/bracket.jpg" alt="대진표 화면" caption="대진표" />
+            </div>
+          </Expand>
+        </div>
       </Section>
 
       <Section
         id="architecture"
-        no="03"
+        no="04"
         title="구조: 읽기는 실시간 구독, 쓰기는 서버 트랜잭션"
         subtitle="서버리스 함수는 연결을 유지할 수 없어, 실시간 전달은 Firestore 구독에 맡기고 함수는 짧은 쓰기만 처리합니다."
       >
@@ -193,9 +227,10 @@ export default function LolAuction() {
           />
         </div>
         <div className="mt-6">
-          <CodeBlock
-            title="shared/engine.ts: 저장 직전 불변 조건 검사 (일부)"
-            code={`for (const t of teams) {
+          <Expand summary="불변 조건 코드와 기술 선택 이유">
+            <CodeBlock
+              title="shared/engine.ts: 저장 직전 불변 조건 검사 (일부)"
+              code={`for (const t of teams) {
   if (!Number.isInteger(t.funds) || t.funds < 0) bad(\`\${t.name} 자금이 음수\`);
   if (t.roster.length > s.settings.rosterSize) bad(\`\${t.name} 인원 초과\`);
   let spent = 0;
@@ -207,42 +242,42 @@ export default function LolAuction() {
   // 시작 자금 − 남은 자금 = 낙찰가 합계 (돈이 새거나 생기지 않음)
   if (s.settings.startFunds[t.id] - t.funds !== spent) bad(\`\${t.name} 자금 합계 불일치\`);
 }`}
-          />
+            />
+            <div className="mt-4">
+            <WhyTech
+              items={[
+                {
+                  tech: 'Firestore 트랜잭션',
+                  why: <>경매 상태를 한 문서에 담아, 입찰 하나를 트랜잭션 한 번으로 처리</>,
+                  learned: (
+                    <>
+                      읽은 문서가 바뀌면 재시도하며 조건을 다시 검사, 경합이 심할 땐 최대 12회 재시도 후 사유와 함께
+                      거절
+                    </>
+                  ),
+                },
+                {
+                  tech: '순수 함수 엔진',
+                  why: <>같은 경매 규칙을 서버와 로컬 데모 모드가 함께 사용</>,
+                  learned: <>서버 없이 규칙을 단위 테스트(69개)로 검증, 요구가 바뀔 때마다 테스트부터 고침</>,
+                },
+                {
+                  tech: 'Vercel 함수 + jose',
+                  why: <>무료 요금제 안에서 서버 검증이 필요한 쓰기만 처리</>,
+                  learned: (
+                    <>
+                      배포 환경 제약(교차 폴더 TS, ESM 로딩)을 직접 겪음{' '}
+                      <a href="#troubleshooting" className="font-semibold text-accent hover:underline">
+                        → 트러블슈팅 02
+                      </a>
+                    </>
+                  ),
+                },
+              ]}
+            />
+            </div>
+          </Expand>
         </div>
-      </Section>
-
-      <Section id="whytech" no="04" title="왜 이 기술이었나" subtitle="도입한 이유와 써 보며 알게 된 것입니다.">
-        <WhyTech
-          items={[
-            {
-              tech: 'Firestore 트랜잭션',
-              why: <>경매 상태를 한 문서에 담아, 입찰 하나를 트랜잭션 한 번으로 처리</>,
-              learned: (
-                <>
-                  읽은 문서가 바뀌면 재시도하며 조건을 다시 검사, 경합이 심할 땐 최대 12회 재시도 후 사유와 함께
-                  거절
-                </>
-              ),
-            },
-            {
-              tech: '순수 함수 엔진',
-              why: <>같은 경매 규칙을 서버와 로컬 데모 모드가 함께 사용</>,
-              learned: <>서버 없이 규칙을 단위 테스트(69개)로 검증, 요구가 바뀔 때마다 테스트부터 고침</>,
-            },
-            {
-              tech: 'Vercel 함수 + jose',
-              why: <>무료 요금제 안에서 서버 검증이 필요한 쓰기만 처리</>,
-              learned: (
-                <>
-                  배포 환경 제약(교차 폴더 TS, ESM 로딩)을 직접 겪음{' '}
-                  <a href="#troubleshooting" className="font-semibold text-accent hover:underline">
-                    → 트러블슈팅 02
-                  </a>
-                </>
-              ),
-            },
-          ]}
-        />
         <p className="mt-6 max-w-3xl leading-relaxed text-slate-700">
           Fantry에서는 Redis Lua Script로 원자성을 확보했다면, 이번에는 <b>DB 트랜잭션과 불변 조건 검사</b>로 같은
           문제를 풀었습니다. 같은 "실시간 경매"를 다른 도구로 다시 만들어 보며 원자성을 어디서 보장할지 비교할 수
@@ -285,6 +320,7 @@ export default function LolAuction() {
                 뒤 거절(stale) <b>0건</b>
               </>
             }
+            next={<>요청이 서버에 도착하기 전에 마감되면 막을 수 없음 → 공지로 "여유 있게 입찰" 안내</>}
             detail={
               <>
                 <CodeBlock
@@ -300,7 +336,6 @@ await tx(async (t) => {
                   items={[
                     '응답 시간 실측: 마감 1초 전 입찰 674ms, 0.3초 전 544ms, 4팀 동시 경합 최대 1,410ms',
                     '예전 코드였다면 이 처리 시간이 지난 시점으로 판정되어 모두 누락될 수 있었음',
-                    '남는 한계: 요청이 서버에 도착하기 전에 마감되면 막을 수 없음 → 공지로 "여유 있게 입찰" 안내',
                   ]}
                 />
               </>
@@ -349,39 +384,7 @@ await tx(async (t) => {
         </div>
       </Section>
 
-      <Section
-        id="verify"
-        no="06"
-        title="검증: 실서버 부하테스트"
-        subtitle="브라우저 탭 5개(관리자 1 + 팀장 4)에 테스트 도구를 넣고, 서버 시계에 맞춰 정해진 순간에 입찰을 발사했습니다."
-      >
-        <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard value="±1ms" label="탭 간 서버 시계 맞춤 오차" />
-          <StatCard value="20 / 20" label="0.05초 간격 연타 입찰 반영" />
-          <StatCard value="0건" label="자금 합계 불일치, 선수 중복" />
-        </div>
-        <div className="mt-6 max-w-3xl">
-          <Bullets
-            items={[
-              '같은 금액 동시 입찰(9ms 차이): 하나만 성공, 나머지는 사유와 함께 거절',
-              '4팀 동시 20건 폭주: 4건 성공, 16건은 그 시점 최고가 기준으로 거절, 자금 변화 없음',
-              '마감 0.3초 뒤 입찰: 거절되고 직전 최고가 팀에 낙찰',
-              '권한: 팀장의 관리자 조작, 관리자의 직접 입찰, 다른 모드 계정의 입찰, 브라우저의 DB 직접 쓰기 모두 거절',
-              '실제 경매 데이터는 건드리지 않도록 도구가 모의 경매 id만 허용, 테스트 후 기록 삭제',
-            ]}
-          />
-        </div>
-        <div className="mt-6">
-          <Figure
-            src="/images/lolauction/bracket.jpg"
-            alt="대진표 화면"
-            caption="경매 후 대진표: 결과 입력 시 다음 경기 자동 확정, 기록 보호 규칙은 서버가 검사"
-            className="mx-auto max-w-3xl"
-          />
-        </div>
-      </Section>
-
-      <Section id="retrospect" no="07" title="성과와 배운 점">
+      <Section id="retrospect" no="06" title="회고와 배운 점">
         <Retrospect
           gains={[
             <>

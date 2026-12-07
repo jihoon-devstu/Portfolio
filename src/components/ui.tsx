@@ -142,35 +142,6 @@ export function Expand({ summary, children }: { summary: string; children: React
   )
 }
 
-/** '가장 파고든 것': 훑어보는 사람이 이것만 읽어도 되도록 크게 한 번 강조 */
-export function Highlight({ lines, gains }: { lines: ReactNode[]; gains: ReactNode[] }) {
-  return (
-    <div className="rounded-md border-l-4 border-accent bg-accent-soft/70 px-6 py-6 sm:px-8">
-      <div className="space-y-2">
-        {lines.map((l, i) => (
-          <p key={i} className="text-lg font-bold leading-snug text-ink sm:text-xl">
-            {lines.length > 1 && (
-              <span className="mr-2 text-accent">{String(i + 1).padStart(2, '0')}</span>
-            )}
-            {l}
-          </p>
-        ))}
-      </div>
-      <div className="mt-5 border-t border-accent-line pt-4">
-        <p className="text-sm font-bold text-slate-500">그래서 얻은 것</p>
-        <ul className="mt-2 space-y-1.5">
-          {gains.map((g, i) => (
-            <li key={i} className="flex gap-2.5 leading-relaxed text-slate-700">
-              <span className="shrink-0 font-bold text-accent">✓</span>
-              <span className="min-w-0">{g}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  )
-}
-
 /** 팀 역할 분배: 내 담당 행만 강조해 '내 지분'이 한눈에 보이게 */
 export function RoleSplit({
   roles,
@@ -285,6 +256,105 @@ export function Retrospect({
           {closing}
         </p>
       )}
+    </div>
+  )
+}
+
+/** 라벨 + 본문 한 행 (개요, 측정 환경 등). 기준선을 맞춰 줄이 어긋나지 않게 한다 */
+function LabelRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-5">
+      <span className="w-20 shrink-0 text-sm font-bold text-slate-400">{label}</span>
+      <div className="min-w-0 flex-1 leading-relaxed text-slate-700">{children}</div>
+    </div>
+  )
+}
+
+/** 프로젝트 개요: 기획 배경 → 사용 흐름 → 역할을 모든 프로젝트에서 같은 형식으로 */
+export function Overview({
+  background,
+  flow,
+  role,
+}: {
+  background: ReactNode
+  flow: string[]
+  role: ReactNode
+}) {
+  return (
+    <div className="divide-y divide-slate-100 border-y border-slate-200">
+      <LabelRow label="기획 배경">{background}</LabelRow>
+      <LabelRow label="사용 흐름">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          {flow.map((f, i) => (
+            <span key={f} className="flex items-center gap-2">
+              {i > 0 && <span className="text-slate-300">→</span>}
+              <span className="rounded-sm bg-slate-100 px-2 py-0.5 text-[0.95rem] text-slate-700">{f}</span>
+            </span>
+          ))}
+        </div>
+      </LabelRow>
+      <LabelRow label="나의 역할">{role}</LabelRow>
+    </div>
+  )
+}
+
+/** 핵심 성과: 개선 전 → 개선 후를 한 줄씩. 결과 칸만 강조해 숫자가 먼저 읽히게 */
+export function BeforeAfter({
+  env,
+  rows,
+}: {
+  env?: ReactNode
+  rows: { item: string; before: ReactNode; after: ReactNode }[]
+}) {
+  return (
+    <div>
+      {env && (
+        <p className="mb-3 text-sm text-slate-500">
+          <b className="mr-2 text-slate-600">측정 환경</b>
+          {env}
+        </p>
+      )}
+      <div className="overflow-x-auto rounded-md border border-slate-200">
+        <table className="w-full min-w-[560px] text-left text-base">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50 text-sm text-slate-500">
+              <th className="px-4 py-3 font-semibold text-ink">항목</th>
+              <th className="px-4 py-3 font-semibold">Before</th>
+              <th className="w-6 px-0 py-3" />
+              <th className="px-4 py-3 font-semibold text-accent-deep">After</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {rows.map((r) => (
+              <tr key={r.item}>
+                <td className="px-4 py-3 align-top font-medium text-slate-700">{r.item}</td>
+                <td className="px-4 py-3 align-top text-slate-500">{r.before}</td>
+                <td className="px-0 py-3 align-top text-center text-accent">→</td>
+                <td className="px-4 py-3 align-top font-semibold text-accent-deep">{r.after}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+/** 구현 기능: 번호 카드로 "무엇을 만들었나"를 훑게 한다 */
+export function Features({ items }: { items: { title: string; lines: ReactNode[] }[] }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {items.map((f, i) => (
+        <div key={f.title} className="rounded-md border border-slate-200 p-5">
+          <div className="flex items-baseline gap-2.5">
+            <span className="text-sm font-extrabold text-accent">{String(i + 1).padStart(2, '0')}</span>
+            <h3 className="font-bold text-ink">{f.title}</h3>
+          </div>
+          <div className="mt-2">
+            <Sub items={f.lines} />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

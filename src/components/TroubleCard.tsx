@@ -23,7 +23,7 @@ function Step({
     >
       <span
         className={
-          'w-14 shrink-0 text-sm font-bold ' + (accent ? 'text-accent-deep' : 'text-slate-400')
+          'w-[4.5rem] shrink-0 text-sm font-bold ' + (accent ? 'text-accent-deep' : 'text-slate-400')
         }
       >
         {label}
@@ -34,7 +34,8 @@ function Step({
 }
 
 /**
- * 트러블슈팅: 문제 → 원인 → 해결 → 결과 4단 구조.
+ * 트러블슈팅: 문제 → 원인 → (대안 비교) → 해결 → 결과 → (추후 개선).
+ * 대안 비교는 채택한 것만 강조해 무엇을 고르고 무엇을 버렸는지 한 줄씩 보이게 한다.
  * 긴 부연 설명, 이미지, 코드는 detail(펼치기 영역)로 내려 가시성을 유지한다.
  */
 export default function TroubleCard({
@@ -42,8 +43,10 @@ export default function TroubleCard({
   title,
   problem,
   cause,
+  options,
   solution,
   result,
+  next,
   detail,
   detailLabel = '과정과 검증 자세히 보기',
 }: {
@@ -51,8 +54,10 @@ export default function TroubleCard({
   title: string
   problem: ReactNode
   cause: ReactNode
+  options?: { name: ReactNode; note: ReactNode; chosen?: boolean }[]
   solution: ReactNode
   result: ReactNode
+  next?: ReactNode
   detail?: ReactNode
   detailLabel?: string
 }) {
@@ -67,10 +72,28 @@ export default function TroubleCard({
       <div className="divide-y divide-slate-100 border-b border-slate-200">
         <Step label="문제">{problem}</Step>
         <Step label="원인">{cause}</Step>
+        {options && (
+          <Step label="대안 비교">
+            <ul className="space-y-1.5 text-[0.95rem]">
+              {options.map((o, i) => (
+                <li key={i} className="flex gap-2">
+                  <span className={'w-4 shrink-0 font-bold ' + (o.chosen ? 'text-accent' : 'text-slate-300')}>
+                    {o.chosen ? '✓' : '✕'}
+                  </span>
+                  <span className="min-w-0">
+                    <b className={o.chosen ? 'text-accent-deep' : 'font-semibold text-slate-600'}>{o.name}</b>
+                    <span className="text-slate-500">: {o.note}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Step>
+        )}
         <Step label="해결">{solution}</Step>
         <Step label="결과" accent>
           {result}
         </Step>
+        {next && <Step label="추후 개선">{next}</Step>}
       </div>
       {detail && (
         <details className="group mt-3 rounded-md bg-slate-50">
